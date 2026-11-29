@@ -185,18 +185,55 @@ const css = `
   @media (max-width: 720px) {
     #layout { flex-direction:column; }
     #sidenav { width:100%; flex:0 0 58px; flex-direction:row; border-right:none; border-bottom:1px solid var(--line);
-               padding:0 10px; align-items:center; gap:2px; }
+               padding:0 10px; align-items:center; gap:2px; overflow-x:auto; scrollbar-width:none; }
+    #sidenav::-webkit-scrollbar { display:none; }
     .nav-logo { margin:0 8px 0 2px; width:32px; height:32px; font-size:17px; border-radius:9px; }
-    .nav-item { width:auto; flex-direction:row; padding:8px 12px; gap:7px; font-size:11px; }
+    .nav-item { width:auto; flex:0 0 auto; flex-direction:row; padding:8px 12px; gap:7px; font-size:11px; }
     .nav-item .ico { font-size:15px; }
     .nav-foot { display:none; }
-    #side { position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; flex:none; max-height:74vh;
+    /* ---- Mobile bottom sheet (QA 2026-11-28): the pre-fix sheet used
+       max-height:74vh + bottom:0. On a real phone 100vh is the LARGE
+       viewport (URL bar hidden), so the sheet's bottom edge sat ~50px
+       below the visible viewport whenever the browser chrome was showing
+       and GENERATE & PLAY — the last control in the sheet — could not be
+       scrolled into view at all. dvh tracks the visible viewport, and the
+       bottom offset lifts the sheet by exactly the chrome strip
+       (100vh - 100dvh, 0 when the chrome is hidden). The vh lines are
+       fallbacks for engines without dvh. ---- */
+    #side { position:fixed; left:0; right:0; top:auto; width:auto; flex:none;
+            max-height:74vh; max-height:74dvh;
+            bottom:0; bottom:calc(100vh - 100dvh);
+            padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+            scroll-padding-bottom:96px;
             border-top:1px solid var(--line); border-radius:16px 16px 0 0; background:var(--bg1);
             transform:translateY(calc(100% - 52px)); transition:transform .25s ease; z-index:20; }
     #side.open { transform:translateY(0); }
+    /* ---- Sticky GENERATE (QA 2026-11-28): even with the sheet sized
+       right, the button sat at the end of a long form and needed a scroll
+       to reach. Pinned to the sheet's visible bottom so it is always
+       tappable while the drawer is open. Mobile only — desktop keeps the
+       static button. ---- */
+    #generate { position:sticky; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:5;
+                box-shadow:0 -10px 18px rgba(9,11,15,.85), 0 6px 18px rgba(0,0,0,.45); }
     #drawer-grabber { display:flex; }
-    #drawer-fab { display:flex; }
+    #drawer-fab { display:flex; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+    /* The FAB must not cover the open sheet's content (pre-fix it sat on
+       top of the preset rows). Hide it while the drawer is open — the
+       grabber bar is the close control then. */
+    #side.open ~ #drawer-fab { display:none; }
+    /* The spec inspector lives at the bottom of the canvas on mobile (see
+       inspectorPanel.ts); hide it while the drawer is open so it never
+       floats over the form. */
+    body:has(#side.open) xandria-spec-inspector { display:none; }
     #frame-wrap { min-height:0; }
+    .brand { min-width:0; }
+    .wordmark { font-size:14px; letter-spacing:.14em; }
+    .top-right { min-width:0; }
+  }
+  @media (max-width: 400px) {
+    /* 360px-class phones: the PLAYABLE pill + credits + play button do not
+       all fit next to the wordmark; the pill is decorative, drop it. */
+    .playable { display:none; }
   }
 `;
 

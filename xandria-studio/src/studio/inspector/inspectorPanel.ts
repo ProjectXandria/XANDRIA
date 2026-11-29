@@ -45,6 +45,16 @@ const CSS = `
   input[type='color'] { width: 32px; height: 22px; border: none; background: none; padding: 0; }
   .lock { color: #c8a848; }
   .empty { color: #777; font-style: italic; }
+  /* ---- Mobile (QA 2026-11-28): pre-fix the host was fixed top-right of
+     the VIEWPORT, so on a phone it covered the Generate/Editor tabs and
+     the "No spec loaded" panel floated over the canvas. On small screens
+     it now docks to the bottom of the canvas, above the collapsed drawer
+     grabber, as a header bar until tapped. studio.ts hides it entirely
+     while the drawer is open (body:has(#side.open)) and in play mode. */
+  @media (max-width: 720px) {
+    :host { top: auto; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); left: 8px; right: 8px; }
+    .panel { width: auto; max-height: 45vh; max-height: 45dvh; overflow-y: auto; }
+  }
 `;
 
 export class XandriaSpecInspector extends HTMLElement {
@@ -161,6 +171,13 @@ export class XandriaSpecInspector extends HTMLElement {
 
   #render(): void {
     if (!this.shadowRoot) return;
+    // Mobile (QA 2026-11-28): an empty "No spec loaded" panel is useless
+    // before the first generation — keep the host out of the way entirely
+    // until a spec exists. Desktop keeps the always-visible panel.
+    try {
+      const small = window.matchMedia?.('(max-width: 720px)').matches ?? false;
+      this.style.display = (small && !this.#spec) ? 'none' : '';
+    } catch { /* non-browser hosts: stay visible */ }
     this.shadowRoot.innerHTML = '';
     const style = document.createElement('style');
     style.textContent = CSS;

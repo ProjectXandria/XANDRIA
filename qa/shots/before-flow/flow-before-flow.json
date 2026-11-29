@@ -1,0 +1,296 @@
+{
+  "390x844": {
+    "errors": [],
+    "before": {
+      "playing": false,
+      "iframeVisible": false,
+      "iframeSrcLen": 0,
+      "inspector": {
+        "x": 211.796875,
+        "y": 12,
+        "w": 166.203125,
+        "h": 44,
+        "top": 12,
+        "bottom": 56,
+        "right": 378
+      },
+      "inspectorDisplay": "block",
+      "inspectorPanel": {
+        "w": 166.203125,
+        "h": 44,
+        "top": 12,
+        "bottom": 56,
+        "collapsed": true
+      },
+      "inspectorText": "\n  :host {\n    position: fixed; right: 12px; top: 12px; z-index: 9999;\n    font: 12px/1.4 system-ui, sans-serif; color: ",
+      "topbar": {
+        "x": 20,
+        "y": 859,
+        "w": 350,
+        "h": 34,
+        "top": 859,
+        "bottom": 893,
+        "right": 370
+      },
+      "topbarScrollW": 350,
+      "topbarClientW": 350,
+      "sidenavScrollW": 390,
+      "sidenavClientW": 390,
+      "hOverflow": false,
+      "generate": {
+        "x": 43,
+        "y": 1694.765625,
+        "w": 304,
+        "h": 52,
+        "top": 1694.765625,
+        "bottom": 1746.765625,
+        "right": 347
+      },
+      "meta": null
+    },
+    "shot_collapsed": null,
+    "after_generate": {
+      "playing": true,
+      "iframeVisible": true,
+      "iframeSrcLen": 3678,
+      "inspector": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "top": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "inspectorDisplay": "none",
+      "inspectorPanel": {
+        "w": 0,
+        "h": 0,
+        "top": 0,
+        "bottom": 0,
+        "collapsed": true
+      },
+      "inspectorText": "\n  :host {\n    position: fixed; right: 12px; top: 12px; z-index: 9999;\n    font: 12px/1.4 system-ui, sans-serif; color: ",
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "top": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "topbarScrollW": 0,
+      "topbarClientW": 0,
+      "sidenavScrollW": 0,
+      "sidenavClientW": 0,
+      "hOverflow": false,
+      "generate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "top": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "meta": "FPS Arenaneon-citynighthardseed 269156796retroShadow Expanse \u2014 Eliminate 26 hostilesprompt fidelity 75/100 \u2014 not in this build: aggressive mood"
+    },
+    "shot_generate": null,
+    "after_exit_play": {
+      "playing": false,
+      "iframeVisible": true,
+      "iframeSrcLen": 3678,
+      "inspector": {
+        "x": 211.796875,
+        "y": 12,
+        "w": 166.203125,
+        "h": 44,
+        "top": 12,
+        "bottom": 56,
+        "right": 378
+      },
+      "inspectorDisplay": "block",
+      "inspectorPanel": {
+        "w": 166.203125,
+        "h": 44,
+        "top": 12,
+        "bottom": 56,
+        "collapsed": true
+      },
+      "inspectorText": "\n  :host {\n    position: fixed; right: 12px; top: 12px; z-index: 9999;\n    font: 12px/1.4 system-ui, sans-serif; color: ",
+      "topbar": {
+        "x": 20,
+        "y": 408,
+        "w": 350,
+        "h": 34,
+        "top": 408,
+        "bottom": 442,
+        "right": 370
+      },
+      "topbarScrollW": 350,
+      "topbarClientW": 350,
+      "sidenavScrollW": 390,
+      "sidenavClientW": 390,
+      "hOverflow": false,
+      "generate": {
+        "x": 43,
+        "y": 1295.765625,
+        "w": 304,
+        "h": 52,
+        "top": 1295.765625,
+        "bottom": 1347.765625,
+        "right": 347
+      },
+      "meta": "FPS Arenaneon-citynighthardseed 269156796retroShadow Expanse \u2014 Eliminate 26 hostilesprompt fidelity 75/100 \u2014 not in this build: aggressive mood"
+    },
+    "shot_exit": null
+  },
+  "360x740": {
+    "errors": [],
+    "before": {
+      "playing": false,
+      "iframeVisible": false,
+      "iframeSrcLen": 0,
+      "inspector": {
+        "x": 181.796875,
+        "y": 12,
+        "w": 166.203125,
+        "h": 44,
+        "top": 12,
+        "bottom": 56,
+        "right": 348
+      },
+      "inspectorDisplay": "block",
+      "inspectorPanel": {
+        "w": 166.203125,
+        "h": 44,
+        "top": 12,
+        "bottom": 56,
+        "collapsed": true
+      },
+      "inspectorText": "\n  :host {\n    position: fixed; right: 12px; top: 12px; z-index: 9999;\n    font: 12px/1.4 system-ui, sans-serif; color: ",
+      "topbar": {
+        "x": 20,
+        "y": 755,
+        "w": 320,
+        "h": 34,
+        "top": 755,
+        "bottom": 789,
+        "right": 340
+      },
+      "topbarScrollW": 320,
+      "topbarClientW": 320,
+      "sidenavScrollW": 360,
+      "sidenavClientW": 360,
+      "hOverflow": false,
+      "generate": {
+        "x": 43,
+        "y": 1590.765625,
+        "w": 274,
+        "h": 52,
+        "top": 1590.765625,
+        "bottom": 1642.765625,
+        "right": 317
+      },
+      "meta": null
+    },
+    "shot_collapsed": null,
+    "after_generate": {
+      "playing": true,
+      "iframeVisible": true,
+      "iframeSrcLen": 3678,
+      "inspector": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "top": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "inspectorDisplay": "none",
+      "inspectorPanel": {
+        "w": 0,
+        "h": 0,
+        "top": 0,
+        "bottom": 0,
+        "collapsed": true
+      },
+      "inspectorText": "\n  :host {\n    position: fixed; right: 12px; top: 12px; z-index: 9999;\n    font: 12px/1.4 system-ui, sans-serif; color: ",
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "top": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "topbarScrollW": 0,
+      "topbarClientW": 0,
+      "sidenavScrollW": 0,
+      "sidenavClientW": 0,
+      "hOverflow": false,
+      "generate": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "top": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "meta": "FPS Arenaneon-citynighthardseed 269156796retroShadow Expanse \u2014 Eliminate 26 hostilesprompt fidelity 75/100 \u2014 not in this build: aggressive mood"
+    },
+    "shot_generate": null,
+    "after_exit_play": {
+      "playing": false,
+      "iframeVisible": true,
+      "iframeSrcLen": 3678,
+      "inspector": {
+        "x": 181.796875,
+        "y": 12,
+        "w": 166.203125,
+        "h": 44,
+        "top": 12,
+        "bottom": 56,
+        "right": 348
+      },
+      "inspectorDisplay": "block",
+      "inspectorPanel": {
+        "w": 166.203125,
+        "h": 44,
+        "top": 12,
+        "bottom": 56,
+        "collapsed": true
+      },
+      "inspectorText": "\n  :host {\n    position: fixed; right: 12px; top: 12px; z-index: 9999;\n    font: 12px/1.4 system-ui, sans-serif; color: ",
+      "topbar": {
+        "x": 20,
+        "y": 209,
+        "w": 320,
+        "h": 34,
+        "top": 209,
+        "bottom": 243,
+        "right": 340
+      },
+      "topbarScrollW": 320,
+      "topbarClientW": 320,
+      "sidenavScrollW": 360,
+      "sidenavClientW": 360,
+      "hOverflow": false,
+      "generate": {
+        "x": 43,
+        "y": 1096.765625,
+        "w": 274,
+        "h": 52,
+        "top": 1096.765625,
+        "bottom": 1148.765625,
+        "right": 317
+      },
+      "meta": "FPS Arenaneon-citynighthardseed 269156796retroShadow Expanse \u2014 Eliminate 26 hostilesprompt fidelity 75/100 \u2014 not in this build: aggressive mood"
+    },
+    "shot_exit": "Page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+  }
+}

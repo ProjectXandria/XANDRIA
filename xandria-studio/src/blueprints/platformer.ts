@@ -78,6 +78,14 @@ import { makeGoalFlag } from '../engine/gfx/Characters';
 import { PlayerAvatar } from './common';
 import { buildItemKit, type BlueprintItemKit } from './itemKit';
 import { Rng } from '../engine/core/Rng';
+import {
+  assignPlatformWorlds,
+  isPlatformSolid,
+  worldLabel,
+  otherWorld,
+  type ShiftWorld,
+  type PlatformWorld,
+} from './shiftWorlds';
 
 export function buildPlatformer(engine: Engine, spec: GameSpec) {
   const { scene, hud, terrain } = engine;
@@ -145,6 +153,108 @@ export function buildPlatformer(engine: Engine, spec: GameSpec) {
   });
   scene.add(structures.group);
 
+  // GAME-OFF-2026-SHIFT: the two-worlds mechanic. Each platform belongs to
+  // the Amber world, the Void world, or both. Inactive platforms render as
+  // translucent ghosts and their physics bodies stop responding, so the
+  // player falls through them. The goal platform exists only in the Void
+  // world, and the Shift Span (indices 11-14) alternates worlds, so shifting
+  // is load-bearing: it is the only way across the span and to the flag.
+  const platformWorlds: PlatformWorld[] = assignPlatformWorlds(platforms.length);
+  let shiftWorld: ShiftWorld = 'amber';
+  let lastShiftAt = -10;
+  const applyShiftWorld = (world: ShiftWorld) => {
+    shiftWorld = world;
+    for (let i = 0; i < platforms.length; i++) {
+      const solid = isPlatformSolid(platformWorlds[i], world);
+      const mat = platforms[i].mesh.material as THREE.MeshStandardMaterial;
+      // world tint: Amber platforms glow warm, Void platforms glow violet,
+      // both-worlds platforms stay unlit rock — the worlds read at a glance.
+      const tint = platformWorlds[i] === 'amber' ? '#ff8c2a' : platformWorlds[i] === 'void' ? '#7a4fe8' : '#000000';
+      mat.emissive?.set(tint);
+      mat.emissiveIntensity = platformWorlds[i] === 'both' ? 0 : solid ? 0.35 : 0.06;
+      if (solid) {
+        mat.transparent = false;
+        mat.opacity = 1;
+        mat.depthWrite = true;
+      } else {
+        mat.transparent = true;
+        mat.opacity = 0.22;
+        mat.depthWrite = false;
+      }
+      platforms[i].body.collisionResponse = solid;
+      platforms[i].mesh.castShadow = solid;
+    }
+    // decor cones sitting on a ghost platform go ghost too (clone once so
+    // the shared glow material is never dimmed for other cones)
+    for (const child of structures.group.children) {
+      if (!(child instanceof THREE.Mesh) || child.geometry.type !== 'ConeGeometry') continue;
+      let owner = -1;
+      for (let i = 0; i < platforms.length; i++) {
+        if (platformWorlds[i] === 'both') continue;
+        if (Math.abs(child.position.x - platforms[i].pos.x) < 2.5 &&
+            Math.abs(child.position.z - platforms[i].pos.z) < 2.5 &&
+            Math.abs(child.position.y - platforms[i].pos.y) < 2.5) { owner = i; break; }
+      }
+      if (owner < 0) continue;
+      const cm = child.material as THREE.MeshStandardMaterial;
+      if (!(cm as unknown as { __shiftCloned?: boolean }).__shiftCloned) {
+        child.material = cm.clone();
+        (child.material as unknown as { __shiftCloned?: boolean }).__shiftCloned = true;
+      }
+      const m2 = child.material as THREE.MeshStandardMaterial;
+      const solid = isPlatformSolid(platformWorlds[owner], world);
+      m2.transparent = !solid;
+      m2.opacity = solid ? 1 : 0.22;
+      m2.depthWrite = solid;
+    }
+  };
+  const shiftHint = () => isTouchDevice()
+    ? `SEED ${spec.meta.seed} · ${worldLabel(shiftWorld)} WORLD · D-pad move · JUMP jump (x2) · SHIFT button shifts worlds · reach the flag`
+    : `SEED ${spec.meta.seed} · ${worldLabel(shiftWorld)} WORLD · A/D move · Space jump (x2) · Shift dash · Q/F shift worlds · reach the flag · stomp foes (not the spiky ones!)`;
+  // hazard light tint follows the world (assigned once the light exists below)
+  let hazardLightRef: THREE.PointLight | null = null;
+  const toggleShiftWorld = () => {
+    if (engine.state !== 'playing') return;
+    if (engine.time - lastShiftAt < 0.5) return;
+    lastShiftAt = engine.time;
+    const next = otherWorld(shiftWorld);
+    applyShiftWorld(next);
+    hazardLightRef?.color.set(next === 'amber' ? '#ffb545' : '#7a4fe8');
+    engine.audio.play('pickup');
+    engine.hud.toast(`Shifted to the ${worldLabel(next)} world`);
+    hud.setHint(shiftHint());
+  };
+  // Q/F key state lives on window (installed once) so a run restart, which
+  // rebuilds this blueprint, never stacks a second keydown listener — two
+  // listeners would toggle twice per press and cancel the shift out.
+  const keyState = ((window as unknown as { __shiftworldsKeys?: Set<string> }).__shiftworldsKeys ??=
+    (() => {
+      const set = new Set<string>();
+      window.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.code === 'KeyQ' || e.code === 'KeyF') set.add(e.code);
+      });
+      window.addEventListener('keyup', (e: KeyboardEvent) => set.delete(e.code));
+      window.addEventListener('blur', () => set.clear());
+      return set;
+    })());
+  let shiftKeyPrev = false;
+  // touch: an on-screen SHIFT button (desktop players use Q/F)
+  if (isTouchDevice()) {
+    document.getElementById('shift-world-btn')?.remove();
+    const btn = document.createElement('button');
+    btn.id = 'shift-world-btn';
+    btn.textContent = 'SHIFT';
+    btn.style.cssText = [
+      'position:absolute', 'right:16px', 'bottom:120px', 'z-index:40',
+      'padding:12px 16px', 'border-radius:10px', 'border:2px solid #ffb545',
+      'background:rgba(20,16,32,0.85)', 'color:#ffb545',
+      'font:bold 14px system-ui,sans-serif', 'letter-spacing:0.12em',
+    ].join(';');
+    btn.addEventListener('click', toggleShiftWorld);
+    engine.container.appendChild(btn);
+  }
+  applyShiftWorld(shiftWorld);
+
   // hazard floor: lava/void plane far below
   const hazardY = startY - 22;
   const hazard = new THREE.Mesh(
@@ -160,6 +270,10 @@ export function buildPlatformer(engine: Engine, spec: GameSpec) {
   const hazardLight = new THREE.PointLight(spec.theme.environment === 'volcanic' ? '#ff5a2f' : '#7a4fe8', 1.4, 90);
   hazardLight.position.set(start.x + 40, hazardY + 8, 0);
   scene.add(hazardLight);
+  // GAME-OFF-2026-SHIFT: the run starts in the Amber world, so the hazard
+  // glow starts warm; shifting to the Void world turns it violet.
+  hazardLightRef = hazardLight;
+  hazardLight.color.set('#ffb545');
   // polish (LOOK crew): living light — flickering hazard glow, pulsing lava
   engine.sky.lightLife.flicker(hazardLight, 0.3, 2.6);
   engine.sky.lightLife.pulse(hazard.material as THREE.MeshStandardMaterial, 0.18, 1.4);
@@ -571,7 +685,9 @@ export function buildPlatformer(engine: Engine, spec: GameSpec) {
   wrapShieldDamage(engine, avatar, fx); // aegis shield pickup absorbs damage
 
   // walkers patrol the bigger platforms — some are spikeballs (stomping hurts!)
-  const patrolPlatforms = platforms.filter((p, i) => i > 2 && i < platforms.length - 2 && p.size.x > 3.4);
+  // GAME-OFF-2026-SHIFT: walkers only patrol 'both' platforms, so no foe ever
+  // stands on a platform that can turn ghost under the player.
+  const patrolPlatforms = platforms.filter((p, i) => i > 2 && i < platforms.length - 2 && p.size.x > 3.4 && platformWorlds[i] === 'both');
   const walkers = spec.enemies.filter((e) => e.kind === 'walker');
   const nEnemies = Math.min(patrolPlatforms.length, walkers.reduce((n, e) => n + e.count, 0) || 4);
   for (let i = 0; i < nEnemies; i++) {
@@ -645,10 +761,9 @@ export function buildPlatformer(engine: Engine, spec: GameSpec) {
       ? { ...spec.objective, count: clampCollect(spec.objective.count) }
       : spec.objective;
   const objectives = makeCampaignObjectives(engine, { ...spec, objective: objSpec }, undefined, () => prog.level);
-  // N1: touch-aware hint bar
-  hud.setHint(isTouchDevice()
-    ? 'D-pad move · JUMP jump (x2) · reach the flag · stomp foes (not the spiky ones!)'
-    : 'A/D move · Space jump (x2) · Shift dash · reach the flag · stomp foes (not the spiky ones!)');
+  // N1: touch-aware hint bar — GAME-OFF-2026-SHIFT: shows the seed and the
+  // current world, and updates on every shift (see toggleShiftWorld).
+  hud.setHint(shiftHint());
 
   // chapter-0 floating dressing (crystals drift near the course)
   const courseCx = start.x + 60;
@@ -663,6 +778,11 @@ export function buildPlatformer(engine: Engine, spec: GameSpec) {
 
   engine.onUpdate((dt) => {
     const t = engine.time;
+    // GAME-OFF-2026-SHIFT: Q/F edge-triggered world shift (the key state
+    // lives on window so a restart never stacks a second listener).
+    const shiftDown = keyState.has('KeyQ') || keyState.has('KeyF');
+    if (shiftDown && !shiftKeyPrev) toggleShiftWorld();
+    shiftKeyPrev = shiftDown;
     // side camera sits at +z looking -z, so screen-right is world +x:
     // camYaw = 0 maps D to +x (the old -PI/2 sent D into the screen)
     avatar.ctrl.camYaw = 0;
@@ -733,9 +853,12 @@ export function buildPlatformer(engine: Engine, spec: GameSpec) {
     }
     if (pp.y < hazardY + 2) {
       avatar.damage(34);
-      // bounce back to last platform
+      // bounce back to last platform — GAME-OFF-2026-SHIFT: only platforms
+      // solid in the current world count, so a respawn never drops the
+      // player onto a ghost (falling back to all platforms if none qualify).
       let best = platforms[0].pos, bd = Infinity;
-      for (const p of platforms) {
+      const respawnPool = platforms.filter((p, i) => isPlatformSolid(platformWorlds[i], shiftWorld));
+      for (const p of respawnPool.length > 0 ? respawnPool : platforms) {
         if (p.pos.y > pp.y) continue;
         const d = Math.abs(p.pos.x - pp.x);
         if (d < bd) { bd = d; best = p.pos; }
@@ -748,5 +871,12 @@ export function buildPlatformer(engine: Engine, spec: GameSpec) {
     camRig.update(dt, pp, avatar.ctrl.velocity, avatar.ctrl.yaw);
   });
 
-  return { avatar, enemies, skills, skillsPanel, bestiary, bestiaryPanel, achievements, achievementsPanel, gathering, stations, stationSession, gatheringSession, quests, questTracker, pickups, objectives, assets, itemKit, itemWorld: itemKit?.itemWorld ?? null, prog, wallet, vendors: vendorManager, shopPanel, vendorDefs, talkSession , abilities: abilities.manager, abilityBar: abilities.bar, radiantBoard, radiantBoardPanel, timedBoard, timedBoardPanel };
+  return { avatar, enemies, skills, skillsPanel, bestiary, bestiaryPanel, achievements, achievementsPanel, gathering, stations, stationSession, gatheringSession, quests, questTracker, pickups, objectives, assets, itemKit, itemWorld: itemKit?.itemWorld ?? null, prog, wallet, vendors: vendorManager, shopPanel, vendorDefs, talkSession , abilities: abilities.manager, abilityBar: abilities.bar, radiantBoard, radiantBoardPanel, timedBoard, timedBoardPanel,
+    // GAME-OFF-2026-SHIFT: automation/playtest surface for the shift mechanic.
+    shift: {
+      get world(): ShiftWorld { return shiftWorld; },
+      worlds: platformWorlds,
+      platforms,
+      toggle: toggleShiftWorld,
+    } };
 }

@@ -27,6 +27,9 @@ export class Structures {
 
   constructor(private physics: Physics, private mats: MaterialLibrary) {}
 
+  /** Body created by the most recent addBox call (GAME-OFF-2026-SHIFT wiring). */
+  private lastBody!: CANNON.Body;
+
   private addBox(size: [number, number, number], pos: [number, number, number], mat: THREE.Material, opts: { ry?: number; mass?: number; shadow?: boolean } = {}): THREE.Mesh {
     const m = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
     m.position.set(...pos);
@@ -35,7 +38,7 @@ export class Structures {
     m.receiveShadow = true;
     this.group.add(m);
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, opts.ry ?? 0, 0));
-    this.physics.box(size, pos, { mass: opts.mass ?? 0, group: GROUP.WORLD, quaternion: q });
+    this.lastBody = this.physics.box(size, pos, { mass: opts.mass ?? 0, group: GROUP.WORLD, quaternion: q });
     return m;
   }
 
@@ -236,17 +239,20 @@ export class Structures {
 
   /**
    * Floating platform course. Returns platform list (top y and center) for gameplay wiring.
+   * GAME-OFF-2026-SHIFT: each entry also carries its mesh + physics body, and every
+   * platform gets its own material clone, so a blueprint can dim a platform into a
+   * "ghost" (visible but non-solid) without touching any other platform's material.
    */
   platforms(seed: number, count: number, start: THREE.Vector3, dir: THREE.Vector3, opts: { gapMin?: number; gapMax?: number; sizeMin?: number; sizeMax?: number; riseMax?: number } = {}) {
     const rng = new Rng(seed ^ 0x9a1f);
-    const list: { pos: THREE.Vector3; size: THREE.Vector3 }[] = [];
+    const list: { pos: THREE.Vector3; size: THREE.Vector3; mesh: THREE.Mesh; body: CANNON.Body }[] = [];
     const matA = this.mats.standard('rock', '#7d7568', { roughness: 0.95 });
     const matB = this.mats.standard('panel', '#5d6672', { roughness: 0.8 });
     const cur = start.clone();
     const d = dir.clone().normalize();
     // starting pad
-    list.push({ pos: cur.clone(), size: new THREE.Vector3(8, 1, 8) });
-    this.addBox([8, 1, 8], [cur.x, cur.y - 0.5, cur.z], matA);
+    const padMesh = this.addBox([8, 1, 8], [cur.x, cur.y - 0.5, cur.z], matA.clone());
+    list.push({ pos: cur.clone(), size: new THREE.Vector3(8, 1, 8), mesh: padMesh, body: this.lastBody });
     const side = new THREE.Vector3(-d.z, 0, d.x);
     for (let i = 1; i < count; i++) {
       const gap = rng.range(opts.gapMin ?? 3.4, opts.gapMax ?? 5.6);
@@ -256,9 +262,8 @@ export class Structures {
       cur.y = Math.max(1.2, cur.y);
       const sx = rng.range(opts.sizeMin ?? 2.6, opts.sizeMax ?? 4.6);
       const sz = rng.range(opts.sizeMin ?? 2.6, opts.sizeMax ?? 4.6);
-      const plat = { pos: cur.clone(), size: new THREE.Vector3(sx, 1, sz) };
-      list.push(plat);
-      this.addBox([sx, 1, sz], [cur.x, cur.y - 0.5, cur.z], rng.chance(0.7) ? matA : matB, { ry: rng.range(-0.2, 0.2) });
+      const mesh = this.addBox([sx, 1, sz], [cur.x, cur.y - 0.5, cur.z], (rng.chance(0.7) ? matA : matB).clone(), { ry: rng.range(-0.2, 0.2) });
+      list.push({ pos: cur.clone(), size: new THREE.Vector3(sx, 1, sz), mesh, body: this.lastBody });
       // occasional moving platform marker pole / decor
       if (rng.chance(0.25)) {
         const deco = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.2, 5), this.mats.glow('#7af7ff', 1.5));

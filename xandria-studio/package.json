@@ -2,7 +2,7 @@
   "name": "xandria-studio",
   "version": "1.5.0",
   "description": "XANDRIA Studio \u2014 deterministic intent-to-game engine. Type a prompt, get a playable PS2-era 3D game.",
-  "author": "joshoshfield-a11y",
+  "author": "ProjectXandria",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "main": "electron/main.cjs",
@@ -75,7 +75,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/joshoshfield-a11y/XANDRIA.git"
+    "url": "https://github.com/ProjectXandria/XANDRIA.git"
   },
   "private": true
 }
